@@ -1,30 +1,36 @@
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
   ### Соберем из git пакет темы для Plymouth ###
   myCatppuccinPlymouth = pkgs.stdenv.mkDerivation {
-     pname = "catppuccin-plymouth-custom";
-     version = "1.0";
-     
-     # === 1. Скачать github repo ===
-     src = pkgs.fetchFromGitHub {
-        owner = "catppuccin";
-        repo = "plymouth";
-        rev = "198eba2071d80e4a23b8f51a5859e8f4acf8de6c";
-        sha256 = "14grk7sscas8knwzpkl28wsqhk1f85415i1h46n1r6wrgnavi4nw";
-     };
-     
-     # === 2. Установка файлов ===
-     installPhase = ''
-        mkdir -p $out/share/plymouth/themes
-        cp -r themes/* $out/share/plymouth/themes
-        
-        # Fix hardcoded /usr/share path in all .plymouth files
-        for f in $out/share/plymouth/themes/*/*.plymouth; do
-          substituteInPlace "$f" \
-            --replace "/usr/share/plymouth/themes" "$out/share/plymouth/themes"
-        done
-     '';
+    pname = "catppuccin-plymouth-custom";
+    version = "1.0";
+
+    # === 1. Скачать github repo ===
+    src = pkgs.fetchFromGitHub {
+      owner = "catppuccin";
+      repo = "plymouth";
+      rev = "198eba2071d80e4a23b8f51a5859e8f4acf8de6c";
+      sha256 = "14grk7sscas8knwzpkl28wsqhk1f85415i1h46n1r6wrgnavi4nw";
+    };
+
+    # === 2. Установка файлов ===
+    installPhase = ''
+      mkdir -p $out/share/plymouth/themes
+      cp -r themes/* $out/share/plymouth/themes
+
+      # Fix hardcoded /usr/share path in all .plymouth files
+      for f in $out/share/plymouth/themes/*/*.plymouth; do
+        substituteInPlace "$f" \
+          --replace "/usr/share/plymouth/themes" "$out/share/plymouth/themes"
+      done
+    '';
   };
 in
 {
@@ -32,7 +38,12 @@ in
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.akerka = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "docker" "video" "render"]; # wheel enables ‘sudo’ for the user. docker, video and render needed by Docker
+    extraGroups = [
+      "wheel"
+      "docker"
+      "video"
+      "render"
+    ]; # wheel enables ‘sudo’ for the user. docker, video and render needed by Docker
     hashedPassword = "$6$wNwTFr2lCALC4NbF$jDsQGztIeRC1Pe9GZhDdqWKg4y43Ke4JYu9km5td2EMreoX4rIqhKLNkkwYgtJvwbfm6lgmjC/5E6QV.FitI5.";
     shell = pkgs.zsh;
   };
@@ -64,18 +75,18 @@ in
 
   # Ядро последней актуальной версии
   boot.kernelPackages = pkgs.linuxPackages_latest;
-  
+
   # Крупный шрифт от этапа включения
   console = {
     earlySetup = true;
     packages = with pkgs; [ terminus_font ];
     font = "ter-v32n";
   };
-  
-  ## Desktops are defined in hosts ## 
-  
+
+  ## Desktops are defined in hosts ##
+
   ## Video drivers are defined in hosts
-  
+
   ### ГРАФИЧЕСКИЙ ИНТЕРФЕЙС ###
   services.xserver.enable = true; # Включаем xserver (нужен даже для Wayland-сессии Cinnamon — так устроен модуль)
 
@@ -85,17 +96,17 @@ in
   # Enable sound.
   services.pipewire.enable = true;
   services.pipewire.pulse.enable = true;
- 
+
   ### РЕГИОНАЛЬНЫЕ НАСТРОЙКИ ###
   # Set your time zone.
   time.timeZone = "Asia/Jerusalem";
-  
+
   # Set keyboard layouts
   services.xserver.xkb = {
     layout = "us,ru";
     options = "grp:alt_shift_toggle";
   };
-  
+
   # === SNAPPER SUBVOLUMES INITIALIZATION ===
   systemd.tmpfiles.settings = {
     "snapper-snapshots" = {
@@ -108,7 +119,7 @@ in
       };
     };
   };
-  
+
   # === SNAPPER ===
   services.snapper.configs = {
     documents-actual = {
@@ -141,7 +152,7 @@ in
     gnome-system-monitor
     htop
     httm # Experimental for btrfs file virsioning
-    inotify-tools # For inotifywait - file monotor 
+    inotify-tools # For inotifywait - file monotor
     kdePackages.breeze # Cursor theme
     libreoffice-fresh
     lshw
@@ -164,7 +175,7 @@ in
     syncthing
     wget
     yt-dlp
-    ntfsprogs-plus 
+    ntfsprogs-plus
     brave
     epiphany
     gamescope
@@ -176,9 +187,9 @@ in
   programs.dconf.enable = true; # Enables extensions support
   programs.firefox.enable = true;
   programs.gamemode.enable = true; # Сервис GameMode используется Steam для оптимизации игр
-  
+
   # Enable Steam
-   programs.steam = {
+  programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
@@ -196,7 +207,7 @@ in
     user = "akerka";
     dataDir = "/home/akerka/Clouds/Syncthing";
     configDir = "/home/akerka/.config/syncthing";
-    openDefaultPorts = true;  # opens port 22000 in firewall
+    openDefaultPorts = true; # opens port 22000 in firewall
   };
 
   # УБЕРЕМ ЛИШНИЕ ПРОГРАММЫ
@@ -207,7 +218,6 @@ in
   services.speechd.enable = false; # база сырых голосов слишком велика 600МБ
   services.orca.enable = false; # orca (экранный диктор) тянет speechd
 
-  
   # ШРИФТЫ
   fonts = {
     enableDefaultPackages = false;
@@ -223,18 +233,24 @@ in
     fontconfig = {
       enable = true;
       defaultFonts = {
-        serif     = [ "Noto Serif" ];
-        sansSerif = [ "Noto Sans"  ];
-        monospace = [ "JetBrainsMono Nerd Font" "IBM Plex Mono" ];
-        emoji     = [ "Noto Color Emoji" ];
+        serif = [ "Noto Serif" ];
+        sansSerif = [ "Noto Sans" ];
+        monospace = [
+          "JetBrainsMono Nerd Font"
+          "IBM Plex Mono"
+        ];
+        emoji = [ "Noto Color Emoji" ];
       };
     };
   };
 
   ### ВКЛЮЧИМ Flake, HomeManager И НАСТРОИМ ###
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   home-manager.backupFileExtension = "backup";
-  
+
   system.stateVersion = "25.11"; # Initial OS version
   system.autoUpgrade = {
     enable = true; # Enable auto update
@@ -242,14 +258,14 @@ in
     dates = "weekly";
     persistent = true;
   };
-  
+
   # Garbage collector
   nix.gc = {
-      automatic = true;
-      dates = "weekly";
-      persistent = true;
-      options = "--delete-older-than 30d";
-      
+    automatic = true;
+    dates = "weekly";
+    persistent = true;
+    options = "--delete-older-than 30d";
+
   };
   # И оптимизация store (дедупликация)
   nix.settings.auto-optimise-store = true;

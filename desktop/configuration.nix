@@ -48,4 +48,7 @@
     davinci-resolve
     handbrake
   ];
+
+  programs.nix-ld.enable = true;
+  programs.nix-ld.libraries = with pkgs; [ gtk3 glib cairo pango gdk-pixbuf atk libx11 zlib stdenv.cc.cc ];
 }
