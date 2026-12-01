@@ -116,15 +116,15 @@
         end
   '';
 
-  programs.vscode = {
-    enable = true;
-    profiles.default = {
-      extensions = with pkgs.vscode-extensions; [
-        bbenoist.nix # подсветка Nix
-        ms-python.python # Поддержка Python
-      ];
-    };
-  };
+ # programs.vscode = {
+    #enable = true;
+   # profiles.default = {
+     # extensions = with pkgs.vscode-extensions; [
+        #bbenoist.nix # подсветка Nix
+ #       ms-python.python # Поддержка Python
+    #  ];
+ #   };
+  #};
 
   programs.zsh = {
     enable = true;

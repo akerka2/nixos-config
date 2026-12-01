@@ -55,8 +55,8 @@ in
   boot.loader.systemd-boot.configurationLimit = 3; # Limit number of kernels
   boot.loader.systemd-boot.consoleMode = "max"; # maximal resolution during boot-time
   boot.loader.timeout = 6; # Skip boot menu
-  boot.initrd.systemd.enable = true; # Use initrd - little os between loader and switch-root
-  boot.initrd.verbose = false; # Silences the initrd-stage messages
+  #boot.initrd.systemd.enable = true; # Use initrd - little os between loader and switch-root
+  #boot.initrd.verbose = false; # Silences the initrd-stage messages
   boot.consoleLogLevel = 3; # Set kernel boot-time verbose level. 3-errors, 4-warnings
   boot.kernelParams = [
     "quiet"
@@ -74,7 +74,7 @@ in
   ''; # Create empty png to supress nix-logo injection
 
   # Ядро последней актуальной версии
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = pkgs.linuxPackages; #_latest;
 
   # Крупный шрифт от этапа включения
   console = {
@@ -184,9 +184,17 @@ in
   ];
 
   # ПАКЕТЫ, ДЛЯ КОТОРЫХ В NixOS ЕСТЬ МОДУЛИ
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
   programs.dconf.enable = true; # Enables extensions support
   programs.firefox.enable = true;
   programs.gamemode.enable = true; # Сервис GameMode используется Steam для оптимизации игр
+
+  # Возможность запускать .appimage
+  programs.nix-ld.enable = true;
+  programs.nix-ld.libraries = with pkgs; [ gtk3 glib cairo pango gdk-pixbuf atk libx11 zlib stdenv.cc.cc ];
 
   # Enable Steam
   programs.steam = {
