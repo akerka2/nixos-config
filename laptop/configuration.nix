@@ -3,6 +3,9 @@
 {
   ## Hostname ##
   networking.hostName = "conceptd";
+  
+  # Ядро стандартное, для совместимости с Nvidia
+  boot.kernelPackages = pkgs.linuxPackages;
 
   services.xserver.videoDrivers = [ "nvidia" ];
 

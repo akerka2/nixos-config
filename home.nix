@@ -153,4 +153,20 @@
   };
 
   home.file.".p10k.zsh".source = ./.p10k.zsh;
+  
+  # Регистрация mime-типа .nix для редактирования отдельным редактором
+  xdg.dataFile."mime/packages/nix.xml".text = ''
+    <?xml version="1.0" encoding="UTF-8"?>
+    <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+      <mime-type type="text/x-nix">
+        <comment>Nix expression</comment>
+        <sub-class-of type="text/plain"/>
+        <glob pattern="*.nix"/>
+      </mime-type>
+    </mime-info>
+  '';
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications."text/x-nix" = "code.desktop";
+  };
 }

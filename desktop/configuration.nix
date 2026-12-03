@@ -1,8 +1,10 @@
 { config, lib, pkgs, inputs, ... }:
-
 {
   ## Hostname ##
   networking.hostName = "yggdrasil";
+  
+  # Ядро последней актуальной версии
+  boot.kernelPackages = pkgs.linuxPackages_latest;
   
   ## AMD Radeon GPU ##
   boot.initrd.kernelModules = [ "amdgpu" ];
@@ -26,7 +28,7 @@
 
   # LightDM and its greeter
   services.xserver.displayManager.lightdm = { 
-    enable = true;
+    enable = false;
     background = "${../backgrounds/field.jpg}";
     greeters.slick = {
   		enable = true;
@@ -35,6 +37,24 @@
   		cursorTheme.name = "breeze_cursors";
   	};
   };
+  
+  # Noctalia-greeter
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    settings = {
+      cursor = {
+        theme = "breeze_cursors";
+        size = 24;
+        path = pkgs.kdePackages.breeze;
+      };
+      appearance = {
+        hide_logo = true;
+        wallpaper.path = "${../backgrounds/field.jpg}";
+      };
+      keyboard.numlock = true;
+    };
+  };
+  services.xserver.exportConfiguration = true; # Чтобы работал ввод в xorg сессиях Cinnamon
 
   #Cinnamon Desktop
   services.xserver.desktopManager.cinnamon.enable = true;
@@ -46,5 +66,13 @@
     rawtherapee
     davinci-resolve
     handbrake
+    xinit # Для запуска xor сессии Cinnamon
   ];
+  
+  
+  programs.umbriel.enable = true;
+  
+  #hardware.bluetooth.enable = true;
+  #services.power-profiles-daemon.enable or services.tuned.enable = true;
+  #services.upower.enable = true;
 }

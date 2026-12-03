@@ -1,41 +1,6 @@
+{config, lib, pkgs, inputs, ...}:
 {
-  config,
-  lib,
-  pkgs,
-  inputs,
-  ...
-}:
-
-let
-  ### Соберем из git пакет темы для Plymouth ###
-  myCatppuccinPlymouth = pkgs.stdenv.mkDerivation {
-    pname = "catppuccin-plymouth-custom";
-    version = "1.0";
-
-    # === 1. Скачать github repo ===
-    src = pkgs.fetchFromGitHub {
-      owner = "catppuccin";
-      repo = "plymouth";
-      rev = "198eba2071d80e4a23b8f51a5859e8f4acf8de6c";
-      sha256 = "14grk7sscas8knwzpkl28wsqhk1f85415i1h46n1r6wrgnavi4nw";
-    };
-
-    # === 2. Установка файлов ===
-    installPhase = ''
-      mkdir -p $out/share/plymouth/themes
-      cp -r themes/* $out/share/plymouth/themes
-
-      # Fix hardcoded /usr/share path in all .plymouth files
-      for f in $out/share/plymouth/themes/*/*.plymouth; do
-        substituteInPlace "$f" \
-          --replace "/usr/share/plymouth/themes" "$out/share/plymouth/themes"
-      done
-    '';
-  };
-in
-{
-  ## ОПРЕДЕЛЕНИЕ ПОЛЬЗОВАТЕЛЕЙ ##
-  # Define a user account. Don't forget to set a password with ‘passwd’.
+  ## ОПРЕДЕЛЕНИЕ ПОЛЬЗОВАТЕЛЕЙ ## Don't forget to set a password with ‘passwd’.
   users.users.akerka = {
     isNormalUser = true;
     extraGroups = [
@@ -55,59 +20,48 @@ in
   boot.loader.systemd-boot.configurationLimit = 3; # Limit number of kernels
   boot.loader.systemd-boot.consoleMode = "max"; # maximal resolution during boot-time
   boot.loader.timeout = 6; # Skip boot menu
-  #boot.initrd.systemd.enable = true; # Use initrd - little os between loader and switch-root
-  #boot.initrd.verbose = false; # Silences the initrd-stage messages
-  boot.consoleLogLevel = 3; # Set kernel boot-time verbose level. 3-errors, 4-warnings
+  #boot.consoleLogLevel = 3; # Set kernel boot-time verbose level. 3-errors, 4-warnings
   boot.kernelParams = [
     "quiet"
     "splash"
-    "intremap=on"
-    "boot.shell_on_fall"
-    "udev.log_priority=3"
-    "rd.systemd.show_status=auto"
+  #  "intremap=on"
+  #  "boot.shell_on_fall"
+  #  "udev.log_priority=3"
+  #  "rd.systemd.show_status=auto"
   ];
   boot.plymouth.enable = true; # Use plymout for bootscreen
-  boot.plymouth.themePackages = [ myCatppuccinPlymouth ]; # Bundle theme-package into initrd
+  boot.plymouth.themePackages = [ (pkgs.catppuccin-plymouth.override { variant = "mocha"; }) ]; # Bundle theme-package into initrd
   boot.plymouth.theme = "catppuccin-mocha";
   boot.plymouth.logo = pkgs.runCommand "empty.png" { buildInputs = [ pkgs.imagemagick ]; } ''
     convert -size 1x1 xc:transparent $out
   ''; # Create empty png to supress nix-logo injection
 
-  # Ядро последней актуальной версии
-  boot.kernelPackages = pkgs.linuxPackages; #_latest;
-
   # Крупный шрифт от этапа включения
   console = {
     earlySetup = true;
     packages = with pkgs; [ terminus_font ];
-    font = "ter-v32n";
+    font = "ter-v18n";
   };
 
-  ## Desktops are defined in hosts ##
-
-  ## Video drivers are defined in hosts
-
-  ### ГРАФИЧЕСКИЙ ИНТЕРФЕЙС ###
+  ## GUI ##
   services.xserver.enable = true; # Включаем xserver (нужен даже для Wayland-сессии Cinnamon — так устроен модуль)
 
-  ### СЕТЬ И ЗВУК ###
+  ## NETWORK ##
   networking.networkmanager.enable = true; # Configure network connections interactively with nmcli or nmtui.
 
-  # Enable sound.
+  ## SOUND ##
   services.pipewire.enable = true;
   services.pipewire.pulse.enable = true;
 
-  ### РЕГИОНАЛЬНЫЕ НАСТРОЙКИ ###
-  # Set your time zone.
+  ### REGION ###
   time.timeZone = "Asia/Jerusalem";
 
-  # Set keyboard layouts
   services.xserver.xkb = {
     layout = "us,ru";
     options = "grp:alt_shift_toggle";
   };
 
-  # === SNAPPER SUBVOLUMES INITIALIZATION ===
+  ## SNAPPER SUBVOLUMES INITIALIZATION ##
   systemd.tmpfiles.settings = {
     "snapper-snapshots" = {
       "/home/akerka/Documents/Actual/.snapshots" = {
@@ -145,25 +99,21 @@ in
     cage # Run gui-apps in tty by: cage _programname_
     direnv # For vs code nixos edits
     dracut # Provides lsinitrd
-    duckdb # experimental
     ffmpeg
     ffmpegthumbnailer
     git
     gnome-system-monitor
     htop
-    httm # Experimental for btrfs file virsioning
     inotify-tools # For inotifywait - file monotor
     kdePackages.breeze # Cursor theme
-    libreoffice-fresh
+    libreoffice
     lshw
     mint-l-icons
-    myCatppuccinPlymouth # I hope, it makes theme appear in /run/current-system/sw
     nano
     nemo-preview
     nvd
     patchelf # Патчить бинарные файлы для работы в условиях nixos
     protonup-qt # Proton-GE
-    onlyoffice-desktopeditors
     pciutils # Provide lspci
     poppler-utils # Provide pdftoppm
     (python3.withPackages (ps: [ ps.openpyxl ]))
@@ -177,10 +127,9 @@ in
     yt-dlp
     ntfsprogs-plus
     brave
-    epiphany
     gamescope
-    gimp
     xkb-switch
+    kitty
   ];
 
   # ПАКЕТЫ, ДЛЯ КОТОРЫХ В NixOS ЕСТЬ МОДУЛИ
@@ -277,4 +226,15 @@ in
   };
   # И оптимизация store (дедупликация)
   nix.settings.auto-optimise-store = true;
+  
+  nix.settings = {
+    extra-substituters = [
+      "https://noctalia.cachix.org"
+      "https://umbriel.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+      "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
+    ];
+  };
 }

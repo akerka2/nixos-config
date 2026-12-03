@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, inputs, ... }:
 
 {
   dconf.settings = {
@@ -78,4 +78,12 @@
     recursive = true;
   };
 
+  programs.noctalia = {
+    enable = true;
+
+    systemd = {
+      enable = true;
+      #target = "umbriel-session.target";
+    };
+  };
 }
